@@ -11,9 +11,9 @@ return {
     -- Configure core features of AstroNvim
     features = {
       large_buf = { size = 1024 * 256 * 1024, lines = 100000 }, -- set global limits for large files for disabling features like treesitter
-      autopairs = false, -- enable autopairs at start
+      autopairs = true, -- enable autopairs at start
       cmp = true, -- enable completion at start
-      diagnostics_mode = 3, -- diagnostic mode on start (0 = off, 1 = no signs/virtual text, 2 = no virtual text, 3 = on)
+      diagnostics = { virtual_text = true, virtual_lines = false }, -- diagnostic settings on startup
       highlighturl = true, -- highlight URLs at start
       notifications = true, -- enable notifications at start
     },
@@ -22,30 +22,32 @@ return {
       virtual_text = true,
       underline = true,
     },
+    -- passed to `vim.filetype.add`
+    filetypes = {
+      -- see `:h vim.filetype.add` for usage
+      extension = {
+        foo = "fooscript",
+      },
+      filename = {
+        [".foorc"] = "fooscript",
+      },
+      pattern = {
+        [".*/etc/foo/.*"] = "fooscript",
+      },
+    },
     -- vim options can be configured here
     options = {
       opt = { -- vim.opt.<key>
-        relativenumber = false, -- sets vim.opt.relativenumber
+        relativenumber = true, -- sets vim.opt.relativenumber
         number = true, -- sets vim.opt.number
         spell = false, -- sets vim.opt.spell
-        signcolumn = "auto", -- sets vim.opt.signcolumn to yes
+        signcolumn = "yes", -- sets vim.opt.signcolumn to yes
         wrap = false, -- sets vim.opt.wrap
-        tabstop = 2,
-        shiftwidth = 2,
-        softtabstop = 2,
-        foldmethod = "syntax",
-        foldlevelstart = 20,
       },
       g = { -- vim.g.<key>
-        mapleader = " ", -- sets vim.g.mapleader
-        autoformat_enabled = false, -- enable or disable auto formatting at start (lsp.formatting.format_on_save must be enabled)
-        cmp_enabled = true, -- enable completion at start
-        autopairs_enabled = false, -- enable autopairs at start
-        diagnostics_mode = 3, -- set the visibility of diagnostics in the UI (0=off, 1=only show in status line, 2=virtual text off, 3=all on)
-        icons_enabled = true, -- disable icons in the UI (disable if no nerd font is available, requires :PackerSync after changing)
-        ui_notifications_enabled = true, -- disable notifications when toggling UI elements
-        resession_enabled = false, -- enable experimental resession.nvim session management (will be default in AstroNvim v4)
-        autoclose_on = 0,
+        -- configure global vim variables (vim.g)
+        -- NOTE: `mapleader` and `maplocalleader` must be set in the AstroNvim opts or before `lazy.setup`
+        -- This can be found in the `lua/lazy_setup.lua` file
       },
     },
     -- Mappings can be configured through AstroCore as well.
@@ -77,11 +79,12 @@ return {
         -- ["<C-S>"] = false,
 
         ["<C-s>"] = { ":w!<cr>", desc = "Save File" },
+        [",cc"] = { "~hi_<ESC>l", desc = "Parse and view json" },
         [",jq"] = { ":silent%!jq<CR>:set syntax=json<CR>", desc = "Parse and view json" },
         [",jc"] = { ":silent%!jq -c<CR>:set syntax=json<CR>", desc = "Compress JSON" },
         [",retab"] = { ":%!astyle<CR>", desc = "Re-style file with astyle" },
         [",deimp"] = { "/{<Cr>v%xi;<Esc>", desc = "Remove everything between next brackets" },
-        [",rename"] = { "gg0<c-v>GI\"<Esc>gg$<c-v>G$A\" <Esc>gg0<c-v>G$ygg0P<Esc>gg0<c-v>GImv <Esc>",
+        [",rename"] = { "gg0<c-v>GI\"<Esc>gg$<c-v>G$A\" <Esc>gg0<c-v>GImv <Esc>",
           desc = "Rename everything" }
       },
     },
